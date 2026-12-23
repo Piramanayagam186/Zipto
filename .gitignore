@@ -1,0 +1,40 @@
+# Python virtual environments
+.venv/
+venv/
+env/
+
+# Python bytecode & test caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Secrets & local environment variables
+.env
+.env.*
+*.pem
+*.key
+
+# Processed datasets, DuckDB databases & local caches (never commit!)
+data/processed/
+*.duckdb
+*.duckdb.wal
+*.parquet
+*.feather
+
+# Customer-level & raw challenge data (never commit!)
+data/raw/orders.csv
+data/raw/customers.csv
+data/raw/experiment_assignment.csv
+data/raw/riders.csv
+data/raw/stores.csv
+data/raw/cost_rider_by_hour.csv
+data/raw/cost_sheet.json
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

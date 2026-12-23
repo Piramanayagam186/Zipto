@@ -1,0 +1,6 @@
+# Phase 1 — Foundational data engineering layer (minimal pinned stack)
+# Later phases will add: streamlit, plotly, scipy, statsmodels
+pandas==2.2.3
+duckdb==1.1.3
+pyarrow==18.1.0
+pytest==8.3.4
