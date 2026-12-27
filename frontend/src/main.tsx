@@ -19,6 +19,7 @@ import {
   ArrowLeft,
   RotateCcw,
   Activity,
+  FlaskConical,
   LayoutDashboard,
 } from "lucide-react";
 import { Owl, installFavicon, Select } from "./Controls";
@@ -31,6 +32,7 @@ import {
   type Data,
 } from "./shared";
 import { Report } from "./Report";
+const ExperimentLab = lazy(() => import("./ExperimentLab"));
 const Simulator = lazy(() =>
   import("./Simulator").then((m) => ({ default: m.Simulator })),
 );
@@ -209,21 +211,11 @@ function Signals({ d, go }: { d: Data; go: () => void }) {
     </section>
   );
 }
-function Dashboard({ m }: { m: Meta }) {
+function Dashboard({ m, sim, lab }: { m: Meta; sim: boolean; lab: boolean }) {
   const [f, set] = useState(() => defaults(m));
-  const [sim, show] = useState(location.hash === "#simulator");
   const [visit, resetVisit] = useState(0);
-  const scroll = useRef(0);
-  useEffect(() => {
-    history.scrollRestoration = "manual";
-    const change = () => show(location.hash === "#simulator");
-    window.addEventListener("hashchange", change);
-    return () => window.removeEventListener("hashchange", change);
-  }, []);
-  useLayoutEffect(() => {
-    window.scrollTo(0, sim ? 0 : scroll.current);
-  }, [sim]);
   const q = useQuery({
+    enabled: !lab,
     queryKey: ["overview", m.version, f],
     queryFn: ({ signal }) =>
       api<Data>("overview?" + new URLSearchParams(f), signal),
@@ -232,21 +224,7 @@ function Dashboard({ m }: { m: Meta }) {
   const city = m.cities.find((c) => m.stores[c].includes(f.store_id)) ?? f.city;
   return (
     <>
-      <header>
-        <nav>
-          <span className="brand">
-            <Owl />
-            <span>
-              Night Owl<small>By Zipto</small>
-            </span>
-          </span>
-          <a href="#overview">
-            {sim ? <ArrowLeft size={17} /> : <LayoutDashboard size={16} />}
-            {sim ? "Back to Overview" : "Overview"}
-          </a>
-        </nav>
-      </header>
-      <main hidden={sim} aria-busy={q.isPlaceholderData}>
+      <main hidden={sim || lab} aria-busy={q.isPlaceholderData}>
         <div className="pair top">
           <FiltersPanel
             m={m}
@@ -260,7 +238,6 @@ function Dashboard({ m }: { m: Meta }) {
             <Signals
               d={q.data}
               go={() => {
-                scroll.current = scrollY;
                 location.hash = "simulator";
               }}
             />
@@ -285,16 +262,63 @@ function Dashboard({ m }: { m: Meta }) {
   );
 }
 function App() {
+  const [route, show] = useState(location.hash);
+  const sim = route === "#simulator",
+    lab = route === "#experiment";
+  const scroll = useRef(0);
+  useEffect(() => {
+    history.scrollRestoration = "manual";
+    const change = () => {
+      if (!sim && !lab) scroll.current = scrollY;
+      show(location.hash);
+    };
+    window.addEventListener("hashchange", change);
+    return () => window.removeEventListener("hashchange", change);
+  }, [sim, lab]);
+  useLayoutEffect(() => {
+    window.scrollTo(0, sim || lab ? 0 : scroll.current);
+  }, [sim, lab]);
   const meta = useQuery({
+    enabled: !lab,
     queryKey: ["filters"],
     queryFn: ({ signal }) => api<Meta>("filters", signal),
     staleTime: 30000,
     refetchInterval: 60000,
   });
-  return meta.data ? (
-    <Dashboard m={meta.data} key={meta.data.version} />
-  ) : (
-    <main role="status">{meta.error?.message ?? "Loading Night Owl…"}</main>
+  return (
+    <>
+      <header>
+        <nav>
+          <span className="brand">
+            <Owl />
+            <span>
+              Night Owl<small>By Zipto</small>
+            </span>
+          </span>
+          <a href="#overview" aria-current={!lab && !sim ? "page" : undefined}>
+            {sim ? <ArrowLeft size={17} /> : <LayoutDashboard size={16} />}
+            {sim ? "Back to Overview" : "Overview"}
+          </a>
+          <a href="#experiment" aria-current={lab ? "page" : undefined}>
+            <FlaskConical size={16} /> Experiment Lab
+          </a>
+        </nav>
+      </header>
+      {meta.data ? (
+        <Dashboard m={meta.data} key={meta.data.version} sim={sim} lab={lab} />
+      ) : (
+        !lab && (
+          <main role="status">
+            {meta.error?.message ?? "Loading Night Owl…"}
+          </main>
+        )
+      )}
+      {lab && (
+        <Suspense fallback={<main role="status">Loading experiment…</main>}>
+          <ExperimentLab />
+        </Suspense>
+      )}
+    </>
   );
 }
 createRoot(document.getElementById("root")!).render(

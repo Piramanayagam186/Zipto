@@ -158,6 +158,75 @@ function Chart({ options, heading, tip }: Plot) {
   return <div role="img" aria-label={heading} className="chart" ref={el} />;
 }
 
+export const ExperimentPlot = memo(function ExperimentPlot({
+  weeks,
+}: {
+  weeks: Models["ExperimentWeek"][];
+}) {
+  // Stack the width on the lower bound even when that bound goes below zero.
+  const band = {
+    type: "line",
+    stack: "interval",
+    stackStrategy: "all",
+    silent: true,
+    symbol: "none",
+    lineStyle: { opacity: 0 },
+  };
+  return (
+    <Chart
+      heading="Weekly difference in delivered night orders per assigned user with 95% confidence band"
+      options={{
+        xAxis: {
+          ...axis,
+          type: "category",
+          data: weeks.map((w) => "W" + w.exp_week),
+          boundaryGap: false,
+          axisLine: { show: false },
+          splitLine: { show: false },
+          axisLabel: { ...axis.axisLabel, interval: 0 },
+        },
+        yAxis: { ...valueAxis, axisLabel: axis.axisLabel },
+        series: [
+          { ...band, data: weeks.map((w) => w.boot_diff_ci_low) },
+          {
+            ...band,
+            data: weeks.map((w) => w.boot_diff_ci_high - w.boot_diff_ci_low),
+            areaStyle: { color: purple, opacity: 0.18 },
+          },
+          {
+            type: "line",
+            color: purple,
+            silent: true,
+            symbol: "circle",
+            symbolSize: 8,
+            lineStyle: { width: 3 },
+            data: weeks.map((w) => w.abs_diff_orders_per_user),
+            markLine: { ...zero, data: [{ yAxis: 0 }] },
+          },
+        ],
+      }}
+      tip={(i) => {
+        const w = weeks[i];
+        return (
+          w && [
+            "Week " + w.exp_week,
+            ["Free delivery", w.free_delivery_orders_per_user.toFixed(6)],
+            ["Control", w.control_orders_per_user.toFixed(6)],
+            ["Difference", w.abs_diff_orders_per_user.toFixed(6)],
+            [
+              "95% CI",
+              w.boot_diff_ci_low.toFixed(6) +
+                " to " +
+                w.boot_diff_ci_high.toFixed(6),
+            ],
+            ["Lift", w.lift_pct == null ? "—" : dec(w.lift_pct) + "%"],
+          ]
+        );
+      }}
+    />
+  );
+});
+
 export const CityPlot = memo(function CityPlot({ d }: { d: Data }) {
   const rows = d.cities.filter((c) => c.cm_official_per_order_inr != null);
   if (!rows.length) return <p>No delivered night orders in scope.</p>;

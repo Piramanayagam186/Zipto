@@ -41,8 +41,6 @@ Thumbs.db
 .vscode/
 .idea/
 
-@"
-
 # Phase 3 - Generated exports and UI review artifacts
 /night-owl-stores.csv
 /reports/experience_overhaul/
@@ -50,4 +48,6 @@ Thumbs.db
 /reports/phase_3b/
 /reports/phase_3d/
 /reports/ui_refinement/
-"@ | Add-Content -Path .gitignore
+/reports/phase_4/
+
+/reports/phase_4/

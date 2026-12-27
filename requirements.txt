@@ -11,3 +11,6 @@ statsmodels==0.15.0
 # Phase 3A dashboard
 streamlit==1.69.0
 plotly==7.3.0
+
+# Shared validation of the Phase 2 experiment snapshot
+pydantic==2.14.4

@@ -12,6 +12,7 @@ from fastapi import FastAPI, HTTPException, Query, Response
 from fastapi.responses import JSONResponse
 
 from src.config import DUCKDB_PATH
+from src.experiment_view import Experiment, Panel, ReportUnavailable, load_experiment
 from src.dashboard_data import (EXPERIMENT_GROUP_OPTIONS, HOUR_BAND_OPTIONS, FilterState,
                                 fetch_overview_bundle, get_simulator_baseline, load_filter_metadata)
 from src.trading_views import allowed_periods, hourly_view, weekly_view
@@ -47,6 +48,21 @@ def metadata(version):
     return Metadata(version=version, cities=m.cities, stores=m.stores_by_city,
                     hours=HOUR_BAND_OPTIONS, groups=EXPERIMENT_GROUP_OPTIONS,
                     start=m.operating_min_date, end=m.operating_max_date)
+
+
+@app.get("/api/experiment")
+def experiment() -> Experiment:
+    """Full assigned population across the launch window, independent of overview filters."""
+    try:
+        return load_experiment()
+    except ReportUnavailable as exc:
+        raise HTTPException(503, str(exc)) from exc
+
+
+@app.get("/api/experiment/weekly")
+def experiment_weekly() -> Panel:
+    """Customer-cluster bootstrap intervals and early versus late diagnostics."""
+    return experiment().panel
 
 
 @app.get("/api/filters")

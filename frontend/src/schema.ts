@@ -21,6 +21,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/experiment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Experiment
+         * @description Full assigned population across the launch window, independent of overview filters.
+         */
+        get: operations["experiment_api_experiment_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/experiment/weekly": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Experiment Weekly
+         * @description Customer-cluster bootstrap intervals and early versus late diagnostics.
+         */
+        get: operations["experiment_weekly_api_experiment_weekly_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/filters": {
         parameters: {
             query?: never;
@@ -103,6 +143,36 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** Baseline */
+        Baseline: {
+            /** Metric */
+            metric: string;
+            /** Label */
+            label: string;
+            /** Free Delivery Mean */
+            free_delivery_mean: number;
+            /** Control Mean */
+            control_mean: number;
+            /** Smd */
+            smd: number;
+            /** Welch P Value */
+            welch_p_value: number;
+        };
+        /** CityAssignment */
+        CityAssignment: {
+            /** Free Delivery N */
+            free_delivery_n: number;
+            /** Control N */
+            control_n: number;
+            /** Free Delivery Share Pct */
+            free_delivery_share_pct: number;
+            /** P Value */
+            p_value: number;
+            /** Srm Detected */
+            srm_detected: boolean;
+            /** City */
+            city: string;
+        };
         /** Defaults */
         Defaults: {
             inputs: components["schemas"]["Inputs"];
@@ -116,6 +186,92 @@ export interface components {
             current_cm_official_per_order: number;
             /** Current Cm Refund Adj Per Order */
             current_cm_refund_adj_per_order: number;
+        };
+        /** Effect */
+        Effect: {
+            /**
+             * Scope
+             * @enum {string}
+             */
+            scope: "Night" | "Overall";
+            /**
+             * Metric
+             * @enum {string}
+             */
+            metric: "Orders / user" | "Conversion" | "Conditional AOV" | "Variable CM / user";
+            /** Treatment */
+            treatment: number;
+            /** Control */
+            control: number;
+            /** Difference */
+            difference: number;
+            /** Lift Pct */
+            lift_pct: number | null;
+            /** Low */
+            low: number;
+            /** High */
+            high: number;
+            /** P Value */
+            p_value: number;
+            /** Holm P */
+            holm_p: number | null;
+        };
+        /** Experiment */
+        Experiment: {
+            /** Report Sha256 */
+            report_sha256: string;
+            /**
+             * Start Date
+             * Format: date
+             */
+            start_date: string;
+            /**
+             * End Date
+             * Format: date
+             */
+            end_date: string;
+            split: components["schemas"]["Split"];
+            /** Baseline */
+            baseline: components["schemas"]["Baseline"][];
+            /** City Mix P */
+            city_mix_p: number;
+            tenure: components["schemas"]["Tenure"] | null;
+            /** Treatment Orders */
+            treatment_orders: number;
+            /** Control Orders */
+            control_orders: number;
+            /** Effects */
+            effects: components["schemas"]["Effect"][];
+            /** Lift Low */
+            lift_low: number;
+            /** Lift High */
+            lift_high: number;
+            /** Bootstrap N Resamples */
+            bootstrap_n_resamples: number;
+            /** Bootstrap Seed */
+            bootstrap_seed: number;
+            /** Permutation N Resamples */
+            permutation_n_resamples: number;
+            /** Permutation P Value */
+            permutation_p_value: number;
+            panel: components["schemas"]["Panel"];
+        };
+        /** ExperimentWeek */
+        ExperimentWeek: {
+            /** Exp Week */
+            exp_week: number;
+            /** Free Delivery Orders Per User */
+            free_delivery_orders_per_user: number;
+            /** Control Orders Per User */
+            control_orders_per_user: number;
+            /** Abs Diff Orders Per User */
+            abs_diff_orders_per_user: number;
+            /** Boot Diff Ci Low */
+            boot_diff_ci_low: number;
+            /** Boot Diff Ci High */
+            boot_diff_ci_high: number;
+            /** Lift Pct */
+            lift_pct: number | null;
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -211,6 +367,25 @@ export interface components {
              */
             end: string;
         };
+        /** Novelty */
+        Novelty: {
+            /** Early Avg Diff Orders Per User Per Week */
+            early_avg_diff_orders_per_user_per_week: number;
+            /** Late Avg Diff Orders Per User Per Week */
+            late_avg_diff_orders_per_user_per_week: number;
+            /** Late Minus Early Diff In Effect */
+            late_minus_early_diff_in_effect: number;
+            /** Late Minus Early Cluster Boot Ci Low */
+            late_minus_early_cluster_boot_ci_low: number;
+            /** Late Minus Early Cluster Boot Ci High */
+            late_minus_early_cluster_boot_ci_high: number;
+            /** Late Minus Early P Value */
+            late_minus_early_p_value: number;
+            /** Linear Treat X Week Slope */
+            linear_treat_x_week_slope: number;
+            /** Linear Treat X Week P Value */
+            linear_treat_x_week_p_value: number;
+        };
         /** Overview */
         Overview: {
             /** Version */
@@ -242,6 +417,18 @@ export interface components {
             weekly: components["schemas"]["Week"][];
             /** Hourly */
             hourly: components["schemas"]["Hour"][];
+        };
+        /** Panel */
+        Panel: {
+            /** Panel Rows */
+            panel_rows: number;
+            /** Bootstrap N Resamples */
+            bootstrap_n_resamples: number;
+            /** Bootstrap Seed */
+            bootstrap_seed: number;
+            /** Weekly Metrics */
+            weekly_metrics: components["schemas"]["ExperimentWeek"][];
+            novelty_diagnostics: components["schemas"]["Novelty"];
         };
         /** Period */
         Period: {
@@ -316,6 +503,34 @@ export interface components {
             /** Weakest */
             weakest: string | null;
         };
+        /** Split */
+        Split: {
+            /** Free Delivery N */
+            free_delivery_n: number;
+            /** Control N */
+            control_n: number;
+            /** Free Delivery Share Pct */
+            free_delivery_share_pct: number;
+            /** P Value */
+            p_value: number;
+            /** Srm Detected */
+            srm_detected: boolean;
+            /** Expected Split */
+            expected_split: string;
+            /** Alpha */
+            alpha: number;
+            /** Total Assigned Users */
+            total_assigned_users: number;
+            /** By City */
+            by_city: components["schemas"]["CityAssignment"][];
+        };
+        /** Tenure */
+        Tenure: {
+            /** Free Delivery Days */
+            free_delivery_days: number;
+            /** Control Days */
+            control_days: number;
+        };
         /** ValidationError */
         ValidationError: {
             /** Location */
@@ -383,6 +598,46 @@ export interface operations {
                     "application/json": {
                         [key: string]: string;
                     };
+                };
+            };
+        };
+    };
+    experiment_api_experiment_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Experiment"];
+                };
+            };
+        };
+    };
+    experiment_weekly_api_experiment_weekly_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Panel"];
                 };
             };
         };
