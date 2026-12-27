@@ -346,7 +346,10 @@ export function Simulator({ m, initial }: { m: Meta; initial: string }) {
       {q.data ? (
         <Workbench key={city} b={q.data} version={m.version} />
       ) : (
-        (q.error?.message ?? "Loading observed baseline…")
+        <div role={q.isError ? "alert" : "status"}>
+          {q.error?.message ?? "Loading observed baseline…"}
+          {q.isError && <button onClick={() => q.refetch()}>Retry</button>}
+        </div>
       )}
     </main>
   );

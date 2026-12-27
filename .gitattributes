@@ -1,0 +1,2 @@
+# Keep multiline SQL byte-identical to the query text on Windows and Linux.
+/submission/business-answers.csv text eol=lf

@@ -171,7 +171,7 @@ def build():
                  notes="Only changes in the reconciliation are additive. Correction counts can overlap.")
     (SUBMISSION / "data-quality.json").write_text(json.dumps(audit, indent=2, ensure_ascii=False), encoding="utf8")
     with (SUBMISSION / "business-answers.csv").open("w", encoding="utf-8-sig", newline="") as f:
-        writer = csv.writer(f)
+        writer = csv.writer(f, lineterminator="\n")
         writer.writerow(["ID", "Scope", "Question", "Answer", "Definition", "SQL file", "SQL", "Results (JSON)"])
         for q in qs:
             writer.writerow([f"Q{q.number}", q.scope, q.question, q.answer, q.definition, q.source,

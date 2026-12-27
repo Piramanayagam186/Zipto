@@ -9,7 +9,9 @@ from pydantic import BaseModel, ConfigDict, Field, PositiveInt
 
 from src.config import DUCKDB_PATH, OPERATING_END_DATE, OPERATING_START_DATE, PROJECT_ROOT
 
-REPORT = PROJECT_ROOT / "reports" / "experiment_report.json"
+RELEASE_REPORT = PROJECT_ROOT / "reports" / "experiment_report.json"
+REPORT = RELEASE_REPORT
+RELEASE_SHA256 = "c564959589e79a2c86f71d688e95b73d30520609eefaec48ac35cc84af2e11e1"
 Probability = Annotated[float, Field(ge=0, le=1)]
 
 
@@ -182,6 +184,8 @@ def load_experiment() -> Experiment:
     """Read a single small export. Never run the resampling engine on the serving path."""
     try:
         raw = REPORT.read_bytes()
+        if REPORT == RELEASE_REPORT and sha256(raw.replace(b"\r\n", b"\n")).hexdigest() != RELEASE_SHA256:
+            raise ValueError("Unrecognized experiment release")
         report = json.loads(raw)
         split = Split.model_validate(report["srm_check"])
         baseline = report["pretreatment_baseline_balance"]

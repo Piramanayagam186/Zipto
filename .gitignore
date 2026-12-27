@@ -14,6 +14,10 @@ __pycache__/
 # Secrets & local environment variables
 .env
 .env.*
+**/secrets.toml
+*.zip
+/data/.night-owl*
+/data/processed-*/
 *.pem
 *.key
 
@@ -50,7 +54,4 @@ Thumbs.db
 /reports/ui_refinement/
 /reports/phase_4/
 /reports/phase_5/
-
-/reports/phase_4/
-
-/reports/phase_5/
+/reports/phase_6/

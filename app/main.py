@@ -1,10 +1,19 @@
 """Streamlit entry point for Zippto Night Owl Intelligence."""
 
+import sys
+from pathlib import Path
+
 import duckdb
 import streamlit as st
 
+# The Streamlit CLI may add only app/ to the import path.
+root = str(Path(__file__).resolve().parents[1])
+if root not in sys.path:
+    sys.path.insert(0, root)
+
 from app.components.brand import page_icon, render_header_brand
 from app.components.theme import inject_theme
+from src.bootstrap import ProvisioningError, ensure_database
 from src.config import DUCKDB_PATH
 
 
@@ -36,14 +45,21 @@ with st.sidebar:
     st.page_link(evidence, width="stretch")
     st.page_link(simulator, width="stretch")
 
-if page.url_path not in (lab.url_path, evidence.url_path) and not DUCKDB_PATH.is_file():
-    st.error("The Night Owl DuckDB database is missing from data/processed/.")
-    st.info("Run `python -m src.db` from the project root with the original inputs in data/raw/.")
-    st.stop()
+if page.url_path not in (lab.url_path, evidence.url_path):
+    try:
+        if DUCKDB_PATH.is_file():
+            ensure_database()
+        else:
+            with st.spinner("Verifying Night Owl inputs and preparing the database. Please keep this tab open."):
+                ensure_database()
+    except ProvisioningError as exc:
+        st.error(str(exc))
+        st.info("Experiment Lab and Evidence Centre remain available from the navigation above.")
+        if st.button("Retry initialization"):
+            st.rerun()
+        st.stop()
 
 try:
     page.run()
-except (duckdb.Error, FileNotFoundError) as exc:
+except (duckdb.Error, FileNotFoundError):
     st.error("The dashboard could not read the prepared Night Owl database.")
-    with st.expander("Database error"):
-        st.code(str(exc))
