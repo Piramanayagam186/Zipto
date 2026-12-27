@@ -22,6 +22,7 @@ import {
   FlaskConical,
   Files,
   LayoutDashboard,
+  ChartNoAxesCombined,
 } from "lucide-react";
 import { Owl, installFavicon, Select } from "./Controls";
 import {
@@ -35,6 +36,7 @@ import {
 import { Report } from "./Report";
 const ExperimentLab = lazy(() => import("./ExperimentLab"));
 const EvidenceCentre = lazy(() => import("./EvidenceCentre"));
+const DemandInsights = lazy(() => import("./DemandInsights"));
 const Simulator = lazy(() =>
   import("./Simulator").then((m) => ({ default: m.Simulator })),
 );
@@ -276,7 +278,8 @@ function App() {
   const sim = route === "#simulator",
     lab = route === "#experiment",
     evidence = route === "#evidence",
-    standalone = lab || evidence;
+    demand = route === "#demand",
+    standalone = lab || evidence || demand;
   const scroll = useRef(0);
   useEffect(() => {
     history.scrollRestoration = "manual";
@@ -289,7 +292,7 @@ function App() {
   }, [sim, standalone]);
   useLayoutEffect(() => {
     window.scrollTo(0, sim || standalone ? 0 : scroll.current);
-  }, [sim, lab, standalone]);
+  }, [sim, lab, standalone, demand]);
   const meta = useQuery({
     enabled: !standalone,
     queryKey: ["filters"],
@@ -320,6 +323,9 @@ function App() {
           <a href="#evidence" aria-current={evidence ? "page" : undefined}>
             <Files size={16} /> Evidence Centre
           </a>
+          <a href="#demand" aria-current={demand ? "page" : undefined}>
+            <ChartNoAxesCombined size={16} /> Demand Insights
+          </a>
         </nav>
       </header>
       {meta.data ? (
@@ -340,6 +346,11 @@ function App() {
       {lab && (
         <Suspense fallback={<main role="status">Loading experiment…</main>}>
           <ExperimentLab />
+        </Suspense>
+      )}
+      {demand && (
+        <Suspense fallback={<main role="status">Loading demand insights…</main>}>
+          <DemandInsights />
         </Suspense>
       )}
       {evidence && (

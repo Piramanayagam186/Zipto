@@ -13,6 +13,7 @@ from fastapi.responses import FileResponse, JSONResponse
 
 from src.bootstrap import ProvisioningError, validate_database
 from src.config import DUCKDB_PATH
+from src.demand_view import Behaviour, Forecast, load_demand
 from src.evidence import DOWNLOADS, Evidence, download_path, read_evidence
 from src.experiment_view import Experiment, Panel, ReportUnavailable, load_experiment
 from src.dashboard_data import (EXPERIMENT_GROUP_OPTIONS, HOUR_BAND_OPTIONS, FilterState,
@@ -54,6 +55,23 @@ def metadata(version):
     return Metadata(version=version, cities=m.cities, stores=m.stores_by_city,
                     hours=HOUR_BAND_OPTIONS, groups=EXPERIMENT_GROUP_OPTIONS,
                     start=m.operating_min_date, end=m.operating_max_date)
+
+
+def demand_report():
+    try:
+        return load_demand()
+    except (OSError, ValueError):
+        raise HTTPException(503, "Demand report unavailable. Restore the verified snapshot.") from None
+
+
+@app.get("/api/demand/behaviour")
+def demand_behaviour() -> Behaviour:
+    return demand_report().behaviour
+
+
+@app.get("/api/demand/forecast")
+def demand_forecast() -> Forecast:
+    return demand_report().forecast
 
 
 @app.get("/api/evidence")

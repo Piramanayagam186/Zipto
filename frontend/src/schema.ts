@@ -21,6 +21,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/demand/behaviour": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Demand Behaviour */
+        get: operations["demand_behaviour_api_demand_behaviour_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/demand/forecast": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Demand Forecast */
+        get: operations["demand_forecast_api_demand_forecast_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/evidence": {
         parameters: {
             query?: never;
@@ -180,6 +214,22 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** Accuracy */
+        Accuracy: {
+            /**
+             * Model
+             * @enum {string}
+             */
+            model: "Seasonal naive" | "Recent weekday mean" | "Weekday + ridge trend";
+            /** Mae */
+            mae: number;
+            /** Wape Pct */
+            wape_pct: number;
+            /** Weekly Mae */
+            weekly_mae: number;
+            /** Weekly Wape Pct */
+            weekly_wape_pct: number;
+        };
         /** Baseline */
         Baseline: {
             /** Metric */
@@ -194,6 +244,33 @@ export interface components {
             smd: number;
             /** Welch P Value */
             welch_p_value: number;
+        };
+        /** Behaviour */
+        Behaviour: {
+            /**
+             * Pre Start
+             * Format: date
+             */
+            pre_start: string;
+            /**
+             * Post Start
+             * Format: date
+             */
+            post_start: string;
+            /**
+             * End
+             * Format: date
+             */
+            end: string;
+            night: components["schemas"]["Cohort"];
+            other: components["schemas"]["Cohort"];
+            pre_gap: components["schemas"]["Estimate"];
+            post_gap: components["schemas"]["Estimate"];
+            /** Pre Gap Pct */
+            pre_gap_pct: number | null;
+            /** Post Gap Pct */
+            post_gap_pct: number | null;
+            did: components["schemas"]["Estimate"];
         };
         /** CityAssignment */
         CityAssignment: {
@@ -210,6 +287,20 @@ export interface components {
             /** City */
             city: string;
         };
+        /** Cohort */
+        Cohort: {
+            /** Customers */
+            customers: number;
+            /** Zero Pre */
+            zero_pre: number;
+            /** Zero Post */
+            zero_post: number;
+            pre: components["schemas"]["Estimate"];
+            post: components["schemas"]["Estimate"];
+            change: components["schemas"]["Estimate"];
+            /** Change Pct */
+            change_pct: number | null;
+        };
         /** Defaults */
         Defaults: {
             inputs: components["schemas"]["Inputs"];
@@ -223,6 +314,23 @@ export interface components {
             current_cm_official_per_order: number;
             /** Current Cm Refund Adj Per Order */
             current_cm_refund_adj_per_order: number;
+        };
+        /** DemandSeries */
+        DemandSeries: {
+            /**
+             * Name
+             * @enum {string}
+             */
+            name: "Network" | "Bengaluru" | "Gurugram" | "Hyderabad" | "Mumbai";
+            /** History */
+            history: number[];
+            /** Daily */
+            daily: number[];
+            /** Weeks */
+            weeks: components["schemas"]["Projection"][];
+            total: components["schemas"]["Projection"];
+            /** Scores */
+            scores: components["schemas"]["Accuracy"][];
         };
         /** Effect */
         Effect: {
@@ -252,6 +360,15 @@ export interface components {
             p_value: number;
             /** Holm P */
             holm_p: number | null;
+        };
+        /** Estimate */
+        Estimate: {
+            /** Value */
+            value: number;
+            /** Low */
+            low: number;
+            /** High */
+            high: number;
         };
         /** Evidence */
         Evidence: {
@@ -319,6 +436,21 @@ export interface components {
             boot_diff_ci_high: number;
             /** Lift Pct */
             lift_pct: number | null;
+        };
+        /** Forecast */
+        Forecast: {
+            /** Observed Weeks */
+            observed_weeks: string[];
+            /** Dates */
+            dates: string[];
+            /** Cutoffs */
+            cutoffs: string[];
+            /** Scored Days */
+            scored_days: number;
+            /** Selected */
+            selected: string;
+            /** Series */
+            series: components["schemas"]["DemandSeries"][];
         };
         /** Grid */
         Grid: {
@@ -512,6 +644,15 @@ export interface components {
             /** Total Cm Official Inr */
             total_cm_official_inr: number;
         };
+        /** Projection */
+        Projection: {
+            /** Orders */
+            orders: number;
+            /** Low */
+            low: number;
+            /** High */
+            high: number;
+        };
         /** Quality */
         Quality: {
             reconciliation: components["schemas"]["Grid"];
@@ -679,6 +820,46 @@ export interface operations {
                     "application/json": {
                         [key: string]: string;
                     };
+                };
+            };
+        };
+    };
+    demand_behaviour_api_demand_behaviour_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Behaviour"];
+                };
+            };
+        };
+    };
+    demand_forecast_api_demand_forecast_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Forecast"];
                 };
             };
         };
