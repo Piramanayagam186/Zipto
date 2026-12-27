@@ -492,6 +492,8 @@ def run_cleaning_pipeline(raw: RawDataset) -> CleanedDataset:
 
     # Step 3 & 4: Validate duplicate equivalence & deduplicate deterministically
     orders_dedup, dup_removed, dedup_stats = deduplicate_orders(orders_norm)
+    del orders_norm
+    dedup_count = len(orders_dedup)
 
     # Step 5: Exclude test orders from analytical tables (preserve for audit)
     is_test_mask = orders_dedup["is_test"]
@@ -502,6 +504,7 @@ def run_cleaning_pipeline(raw: RawDataset) -> CleanedDataset:
 
     # Step 6: Separate refunds & link to parents via '-R' suffix
     orders_clean, refunds_clean, refund_stats = link_refunds_to_parents(orders_non_test)
+    del orders_non_test, orders_dedup, is_test_mask
 
     # Step 7: Dimension table prep & integrity checks
     customers_clean = raw.customers.copy()
@@ -556,7 +559,7 @@ def run_cleaning_pipeline(raw: RawDataset) -> CleanedDataset:
         "row_reconciliation": {
             "raw_orders_rows": int(len(raw.orders)),
             "minus_duplicate_rows_removed_total": int(len(dup_removed)),
-            "after_dedup_unique_order_ids": int(len(orders_dedup)),
+            "after_dedup_unique_order_ids": dedup_count,
             "minus_test_orders_excluded_unique": int(len(orders_test_excluded)),
             "minus_unique_refund_rows_separated": int(len(refunds_clean)),
             "final_orders_clean_rows": int(len(orders_clean)),

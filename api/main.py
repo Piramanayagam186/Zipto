@@ -11,6 +11,7 @@ import numpy as np
 from fastapi import FastAPI, HTTPException, Query, Response
 from fastapi.responses import FileResponse, JSONResponse
 
+from src.bootstrap import ProvisioningError, validate_database
 from src.config import DUCKDB_PATH
 from src.evidence import DOWNLOADS, Evidence, download_path, read_evidence
 from src.experiment_view import Experiment, Panel, ReportUnavailable, load_experiment
@@ -40,6 +41,10 @@ def revision():
 
 @app.get("/api/health")
 def health() -> dict[str, str]:
+    try:
+        validate_database(DUCKDB_PATH)
+    except ProvisioningError:
+        raise HTTPException(503, "Prepared dataset unavailable.") from None
     return {"status": "ok", "version": revision()}
 
 

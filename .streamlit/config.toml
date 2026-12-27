@@ -14,6 +14,12 @@ textColor = "#392653"
 
 [client]
 toolbarMode = "minimal"
+showErrorDetails = "none"
+
+[server]
+enableStaticServing = false
+enableXsrfProtection = true
+enableCORS = true
 
 [browser]
 gatherUsageStats = false

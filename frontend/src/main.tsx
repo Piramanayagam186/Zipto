@@ -331,8 +331,9 @@ function App() {
         />
       ) : (
         !standalone && (
-          <main role="status">
+          <main role={meta.isError ? "alert" : "status"}>
             {meta.error?.message ?? "Loading Night Owl…"}
+            {meta.isError && <button onClick={() => meta.refetch()}>Retry</button>}
           </main>
         )
       )}
