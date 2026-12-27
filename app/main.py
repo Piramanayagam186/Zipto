@@ -29,7 +29,8 @@ simulator = st.Page("simulator.py", title="Break-even Simulator", icon=":materia
 lab = st.Page("experiment_lab.py", title="Experiment Lab", icon=":material/science:")
 evidence = st.Page("evidence_centre.py", title="Evidence Centre", icon=":material/folder_open:")
 demand = st.Page("demand_insights.py", title="Demand Insights", icon=":material/insights:")
-page = st.navigation((overview, lab, evidence, demand, simulator), position="hidden")
+ask = st.Page("ask_night_owl.py", title="Ask Night Owl", icon=":material/forum:")
+page = st.navigation((overview, lab, evidence, demand, ask, simulator), position="hidden")
 with st.container(key="app_shell"):
     brand, destinations = st.columns([1, 1])
     with brand:
@@ -40,15 +41,17 @@ with st.container(key="app_shell"):
             st.page_link(lab, label="Experiment Lab")
             st.page_link(evidence, label="Evidence Centre")
             st.page_link(demand, label="Demand Insights")
+            st.page_link(ask, label="Ask Night Owl")
             st.page_link(simulator, label="Simulator")
 with st.sidebar:
     st.page_link(overview, width="stretch")
     st.page_link(lab, width="stretch")
     st.page_link(evidence, width="stretch")
     st.page_link(demand, width="stretch")
+    st.page_link(ask, width="stretch")
     st.page_link(simulator, width="stretch")
 
-if page.url_path not in (lab.url_path, evidence.url_path, demand.url_path):
+if page.url_path not in (lab.url_path, evidence.url_path, demand.url_path, ask.url_path):
     try:
         if DUCKDB_PATH.is_file():
             ensure_database()
@@ -57,7 +60,7 @@ if page.url_path not in (lab.url_path, evidence.url_path, demand.url_path):
                 ensure_database()
     except ProvisioningError as exc:
         st.error(str(exc))
-        st.info("Experiment Lab, Evidence Centre and Demand Insights remain available above.")
+        st.info("Experiment Lab, Evidence Centre, Demand Insights and Ask Night Owl remain available above.")
         if st.button("Retry initialization"):
             st.rerun()
         st.stop()

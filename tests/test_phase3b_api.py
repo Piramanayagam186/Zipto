@@ -12,7 +12,7 @@ from src.unit_economics import compute_break_even, compute_cm_per_order
 def request(path, body=None, **params):
     async def fetch():
         async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test/api/") as c:
-            return await c.post(path, json=body) if body else await c.get(path, params=params)
+            return await c.post(path, json=body) if body is not None else await c.get(path, params=params)
     return asyncio.run(fetch())
 
 

@@ -40,6 +40,8 @@ The stack uses Python 3.12, pandas, NumPy, PyArrow, DuckDB, Streamlit, Plotly, P
 
 ## Explore and reproduce the analysis
 
+**[Ask Night Owl](docs/ask_night_owl.md)** is a rule-based analytics assistant at `/#ask` in React and `/ask_night_owl` in Streamlit. Ask for Q1–Q12, store profitability, experiment evidence or a cost change. Both dashboards use the same verified reports and scenario engine. Questions require no external AI service or additional deployment steps.
+
 **Demand Insights** is available at `/#demand` in React and `/demand_insights` in Streamlit. Rebuild the [aggregate snapshot](reports/demand_insights.json) offline with `python -m src.demand` after preparing DuckDB. The [methods and backtests](docs/demand_insights.md) explain the cohort comparison and the four-week forecast. Both dashboards read the same snapshot. The deployment commands are unchanged.
 
 * **Overview** filters by city, store, operating dates, hour band and assignment. **Simulator** changes volume, costs, fee and basket assumptions. Scenarios hold other inputs fixed and cannot establish how customers would respond.

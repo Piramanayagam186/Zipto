@@ -11,6 +11,7 @@ import numpy as np
 from fastapi import FastAPI, HTTPException, Query, Response
 from fastapi.responses import FileResponse, JSONResponse
 
+from src import ask
 from src.bootstrap import ProvisioningError, validate_database
 from src.config import DUCKDB_PATH
 from src.demand_view import Behaviour, Forecast, load_demand
@@ -38,6 +39,21 @@ def revision():
     except OSError:
         raise HTTPException(503, "Prepared dataset unavailable.")
     return f"{stat.st_mtime_ns}-{stat.st_size}-{stat.st_ctime_ns}"
+
+
+@app.exception_handler(ask.SnapshotUnavailable)
+async def unavailable_source(request, exc):
+    return JSONResponse({"detail": str(exc)}, status_code=503)
+
+
+@app.get("/api/ask")
+def ask_options() -> ask.Suggestions:
+    return ask.safe_read(ask.suggestions)
+
+
+@app.post("/api/ask")
+def ask_night_owl(question: ask.AskRequest) -> ask.Reply:
+    return ask.safe_read(ask.route, question)
 
 
 @app.get("/api/health")

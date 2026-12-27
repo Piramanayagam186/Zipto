@@ -4,6 +4,24 @@
  */
 
 export interface paths {
+    "/api/ask": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Ask Options */
+        get: operations["ask_options_api_ask_get"];
+        put?: never;
+        /** Ask Night Owl */
+        post: operations["ask_night_owl_api_ask_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/health": {
         parameters: {
             query?: never;
@@ -229,6 +247,13 @@ export interface components {
             weekly_mae: number;
             /** Weekly Wape Pct */
             weekly_wape_pct: number;
+        };
+        /** AskRequest */
+        AskRequest: {
+            /** Question */
+            question: string;
+            /** Previous Topic */
+            previous_topic?: ("profit" | "forecast" | "breakeven" | "recommendation") | null;
         };
         /** Baseline */
         Baseline: {
@@ -680,6 +705,33 @@ export interface components {
             sql: string;
             result: components["schemas"]["Grid"];
         };
+        /** Reply */
+        Reply: {
+            /**
+             * Status
+             * @default answered
+             * @enum {string}
+             */
+            status: "answered" | "clarify" | "unsupported";
+            /** Title */
+            title: string;
+            /** Answer */
+            answer: string;
+            /**
+             * Detail
+             * @default
+             */
+            detail: string;
+            /**
+             * Source
+             * @default
+             */
+            source: string;
+            /** Page */
+            page?: ("overview" | "simulator" | "evidence" | "experiment" | "demand" | "memo") | null;
+            /** Topic */
+            topic?: ("profit" | "forecast" | "breakeven" | "recommendation") | null;
+        };
         /** Scenario */
         Scenario: {
             /** Observed */
@@ -746,6 +798,15 @@ export interface components {
             /** By City */
             by_city: components["schemas"]["CityAssignment"][];
         };
+        /** Suggestions */
+        Suggestions: {
+            /** Prompts */
+            prompts: string[];
+            /** Questions */
+            questions: string[];
+            /** Stores */
+            stores: string[];
+        };
         /** Tenure */
         Tenure: {
             /** Free Delivery Days */
@@ -802,6 +863,59 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    ask_options_api_ask_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Suggestions"];
+                };
+            };
+        };
+    };
+    ask_night_owl_api_ask_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AskRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Reply"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     health_api_health_get: {
         parameters: {
             query?: never;
