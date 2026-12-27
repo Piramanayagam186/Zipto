@@ -40,3 +40,17 @@ data/raw/cost_sheet.json
 Thumbs.db
 .vscode/
 .idea/
+
+# Phase 3 - Generated exports and UI review artifacts
+/night-owl-stores.csv
+/reports/experience_overhaul/
+/reports/phase_3a1/
+/reports/phase_3b/
+/reports/phase_3d/
+/reports/ui_refinement/
+/reports/phase_4/
+/reports/phase_5/
+
+/reports/phase_4/
+
+/reports/phase_5/

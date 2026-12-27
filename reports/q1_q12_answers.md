@@ -5,17 +5,17 @@ All queries executed read-only against `data/processed/night_owl.duckdb` (with Q
 | ID | Question | Answer | SQL File |
 | :---: | :--- | :--- | :--- |
 | **Q1** | How many delivered orders are there after cleaning (all 16 weeks)? | 316,981 delivered orders | `sql/q01_delivered_orders.sql` |
-| **Q2** | What is the net GMV (GMV minus refunds) by city since launch? Rank the cities. | #1 Bengaluru: INR 32,123,771.74 | #2 Mumbai: INR 29,164,027.49 | #3 Gurugram: INR 17,017,372.66 | #4 Hyderabad: INR 16,815,852.52 | `sql/q02_net_gmv_by_city.sql` |
+| **Q2** | What is the net GMV (GMV minus refunds) by city since launch? Rank the cities. | #1 Bengaluru: INR 32,123,771.74 \| #2 Mumbai: INR 29,164,027.49 \| #3 Gurugram: INR 17,017,372.66 \| #4 Hyderabad: INR 16,815,852.52 | `sql/q02_net_gmv_by_city.sql` |
 | **Q3** | What share of orders since launch are night orders (%)? | 16.89% (29,343 of 173,726) | `sql/q03_night_order_share.sql` |
-| **Q4** | What is the average order value (GMV) of night and day orders since launch? | night: INR 475.08 | day: INR 575.30 | `sql/q04_aov_night_vs_day.sql` |
-| **Q5** | What is the on-time % (delivered within promised minutes) for night and day since launch? | night: 80.31% (promised 15 min) | day: 66.58% (promised 10 min) | `sql/q05_ontime_pct_night_vs_day.sql` |
-| **Q6** | What is the contribution margin per order for night and day orders since launch? | night: INR -21.52/order | day: INR 97.17/order | `sql/q06_contribution_margin_night_vs_day.sql` |
+| **Q4** | What is the average order value (GMV) of night and day orders since launch? | night: INR 475.08 \| day: INR 575.30 | `sql/q04_aov_night_vs_day.sql` |
+| **Q5** | What is the on-time % (delivered within promised minutes) for night and day since launch? | night: 80.31% (promised 15 min) \| day: 66.58% (promised 10 min) | `sql/q05_ontime_pct_night_vs_day.sql` |
+| **Q6** | What is the contribution margin per order for night and day orders since launch? | night: INR -21.52/order \| day: INR 97.17/order | `sql/q06_contribution_margin_night_vs_day.sql` |
 | **Q7** | Which city has the most negative contribution margin per night order? | Hyderabad (INR -52.14/night order) | `sql/q07_city_night_contribution_margin.sql` |
 | **Q8** | What is the night repeat rate (% of night customers with >= 2 night orders since launch)? | 85.72% (7,687 of 8,968) | `sql/q08_night_repeat_rate.sql` |
-| **Q9** | What is the refund rate (refunded GMV as % of GMV) for night and day since launch? | night: 2.72% | day: 1.81% | `sql/q09_refund_rate_night_vs_day.sql` |
+| **Q9** | What is the refund rate (refunded GMV as % of GMV) for night and day since launch? | night: 2.72% \| day: 1.81% | `sql/q09_refund_rate_night_vs_day.sql` |
 | **Q10** | How many duplicate order rows did you remove? | 3,702 total (3,685 non-test, 17 test) | `sql/q10_duplicate_rows_removed.sql` |
 | **Q11** | How many raw rows have timestamps stamped in UTC? | 102,224 raw UTC rows (of 340,249) | `sql/q11_raw_utc_rows.sql` |
-| **Q12** | Experiment: night orders per assigned user (free_delivery vs control) since launch and % lift. | free_delivery: 0.7467 | control: 0.6501 | lift: +14.86% | `sql/q12_experiment_night_orders_per_user.sql` |
+| **Q12** | Experiment: night orders per assigned user (free_delivery vs control) since launch and % lift. | free_delivery: 0.7467 \| control: 0.6501 \| lift: +14.86% | `sql/q12_experiment_night_orders_per_user.sql` |
 
 ## Exact SQL Queries & Full Outputs
 

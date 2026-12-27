@@ -1,0 +1,184 @@
+.lab p {
+  font-size: 14px;
+}
+.lab h2 svg {
+  color: var(--action);
+}
+.lab .primary-effect {
+  justify-content: space-between;
+}
+.lab .primary-effect .stats {
+  justify-content: start;
+  column-gap: 10%;
+}
+.lab .primary-effect b {
+  letter-spacing: -0.25px;
+}
+.lab .stats div {
+  display: grid;
+  gap: 3px;
+}
+.lab :is(td, th) {
+  padding: 8px 10px;
+}
+.lab .weekly-effect,
+.lab .audit {
+  display: grid;
+  grid-template-columns: 1.8fr 1fr;
+  gap: 24px;
+  align-items: center;
+}
+.lab .weekly-effect > div,
+.lab .audit > div,
+.lab aside {
+  display: grid;
+  gap: 10px;
+}
+.lab .legend {
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.lab .legend span:before {
+  content: "";
+  width: 20px;
+  background: var(--purple);
+  height: 3px;
+}
+.lab .legend .band:before {
+  background: var(--lavender);
+  height: 11px;
+}
+.lab aside {
+  background: var(--pale);
+  border-radius: 10px;
+  padding: 18px;
+  gap: 13px;
+}
+.lab h3 {
+  font-size: 17px;
+}
+.lab aside .stats {
+  padding-block: 10px;
+  border-block: 1px solid var(--line);
+  justify-content: start;
+  column-gap: 12%;
+}
+.lab aside .stats b {
+  font-size: 21px;
+  color: var(--action);
+}
+.lab .effects td:first-child small {
+  display: inline-block;
+  width: 52px;
+}
+.lab .effects tr:nth-child(5) td {
+  border-top: 2px solid var(--lavender);
+}
+.lab .decision {
+  background: var(--tint);
+  gap: 7px;
+}
+.lab .audit {
+  grid-template-columns: 1fr 1.2fr;
+  align-items: start;
+}
+.lab .audit tbody td:first-child::first-letter {
+  text-transform: uppercase;
+}
+.lab details {
+  font-size: 13px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.lab details p {
+  margin-top: 7px;
+}
+.lab .scroll-hint {
+  display: none;
+}
+@media (max-width: 1160px) {
+  .lab .scroll-hint {
+    display: inline;
+    font-weight: 600;
+  }
+  .lab .audit {
+    grid-template-columns: 1fr;
+  }
+  .lab .weekly-effect {
+    grid-template-columns: 1.4fr 1fr;
+  }
+}
+@media (max-width: 930px) {
+  .lab .weekly-effect {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .lab .cohorts :is(th, td) {
+    white-space: normal;
+  }
+}
+@media (max-width: 680px) {
+  .lab .cohorts :is(table, thead, tbody, tr, td, th) {
+    display: block;
+  }
+  .lab .cohorts table {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr 1fr;
+  }
+  .lab .cohorts tbody {
+    display: contents;
+  }
+  .lab .cohorts :is(th, td) {
+    text-align: right;
+    font-size: 13px;
+    padding: 8px 3px;
+    white-space: nowrap;
+  }
+  .lab .cohorts th {
+    text-align: left;
+  }
+  .lab .cohorts td:first-child {
+    background: var(--tint);
+  }
+  .lab .audit :is(th, td) {
+    padding-inline: 3px;
+    font-size: 12px;
+  }
+  .lab .audit th {
+    white-space: normal;
+  }
+  .lab .effects :is(td, th) {
+    padding-inline: 4px;
+    font-size: 12px;
+  }
+  .lab .effects td:first-child small {
+    display: block;
+  }
+  .lab .effects :is(td, th):first-child {
+    position: sticky;
+    left: 0;
+    background: var(--pale);
+    border-right: 1px solid var(--line);
+  }
+  .lab :is(td, th) {
+    font-size: 13px;
+    padding: 8px 6px;
+  }
+  .lab .primary-effect .stats {
+    gap: 12px;
+  }
+  .lab aside {
+    padding: 13px;
+  }
+  .lab .stats b {
+    font-size: 18px;
+  }
+  .lab .legend {
+    gap: 6px;
+  }
+}
+@media (max-width: 380px) {
+  .lab .cohorts :is(th, td) {
+    font-size: 12px;
+  }
+}

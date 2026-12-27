@@ -52,21 +52,23 @@ class CostParams:
 
 def load_cost_params(db_path: Path = DUCKDB_PATH) -> CostParams:
     """Read official unit-cost parameters from DuckDB strictly read-only."""
-    con = duckdb.connect(str(db_path), read_only=True)
-    try:
-        row = con.execute(
-            """
-            SELECT
-                gross_margin_on_goods,
-                packaging_cost_per_order,
-                night_store_cost_per_store_per_night_inr,
-                notes
-            FROM cost_sheet
-            LIMIT 1
-            """
-        ).fetchone()
-    finally:
-        con.close()
+    with duckdb.connect(str(db_path), read_only=True) as con:
+        return read_cost_params(con)
+
+
+def read_cost_params(con: duckdb.DuckDBPyConnection) -> CostParams:
+    """Read the cost sheet on an already-open connection."""
+    row = con.execute(
+        """
+        SELECT
+            gross_margin_on_goods,
+            packaging_cost_per_order,
+            night_store_cost_per_store_per_night_inr,
+            notes
+        FROM cost_sheet
+        LIMIT 1
+        """
+    ).fetchone()
     if row is None:
         raise ValueError("cost_sheet table is empty in DuckDB.")
     return CostParams(

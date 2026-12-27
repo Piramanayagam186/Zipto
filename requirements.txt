@@ -7,3 +7,10 @@ pytest==8.3.4
 # Phase 2 — Statistical inference & experiment analytics
 scipy==1.18.1
 statsmodels==0.15.0
+
+# Phase 3A dashboard
+streamlit==1.69.0
+plotly==7.3.0
+
+# Shared validation of the Phase 2 experiment snapshot
+pydantic==2.14.4

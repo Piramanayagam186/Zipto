@@ -1,0 +1,2 @@
+# Optional PDF generator and verifier. The dashboards only read existing files.
+PyMuPDF==1.26.7

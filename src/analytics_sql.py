@@ -301,8 +301,9 @@ def export_answer_reports(
         "| :---: | :--- | :--- | :--- |",
     ]
     for a in answers:
+        summary = a["answer_summary"].replace("|", r"\|")
         lines.append(
-            f"| **{a['question_id']}** | {a['question']} | {a['answer_summary']} | `{a['sql_file']}` |"
+            f"| **{a['question_id']}** | {a['question']} | {summary} | `{a['sql_file']}` |"
         )
     lines.append("")
     lines.append("## Exact SQL Queries & Full Outputs")
