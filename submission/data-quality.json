@@ -1,0 +1,132 @@
+{
+  "reconciliation": {
+    "headers": [
+      "Stage",
+      "Change",
+      "Rows left"
+    ],
+    "rows": [
+      [
+        "Raw orders file",
+        "—",
+        "340,249"
+      ],
+      [
+        "Keep one row per order ID",
+        "−3,702",
+        "336,547"
+      ],
+      [
+        "Exclude unique tests",
+        "−900",
+        "335,647"
+      ],
+      [
+        "Separate refunds",
+        "−10,005",
+        "325,642"
+      ],
+      [
+        "Filter cancellations",
+        "−8,661",
+        "316,981"
+      ]
+    ]
+  },
+  "issues": {
+    "headers": [
+      "Issue",
+      "Affected",
+      "Treatment",
+      "Validation"
+    ],
+    "rows": [
+      [
+        "Exact copies",
+        "1,133",
+        "Compare all original fields except the CSV row number.",
+        "Matches the raw duplicate audit."
+      ],
+      [
+        "Disguised copies",
+        "2,569",
+        "Check business fields after normalizing city and time. Prefer app, then earliest row.",
+        "All pairs equivalent. One row kept per ID."
+      ],
+      [
+        "City variants",
+        "102,359",
+        "Map spelling, case and whitespace variants to canonical cities.",
+        "13 spellings → 4 cities. No dimension mismatches."
+      ],
+      [
+        "Mixed clocks",
+        "102,224 UTC",
+        "Convert legacy POS by +05:30. Keep 238,025 app rows in IST.",
+        "All Z suffixes match the POS source."
+      ],
+      [
+        "Time boundaries",
+        "10,423 date shifts",
+        "Recompute date, night flag and launch status in IST.",
+        "17,710 changed day/night and 201 crossed launch."
+      ],
+      [
+        "Test activity",
+        "917 raw",
+        "Exclude 900 tests after deduplication.",
+        "17 copies already removed. No test orders retained."
+      ],
+      [
+        "Negative refunds",
+        "10,128 raw",
+        "Separate negative GMV after deduplication. Strip the -R suffix to find the parent.",
+        "10,005 unique, including 66 full and 9,939 partial."
+      ],
+      [
+        "Refund timing",
+        "10,005 linked",
+        "Use the delivered parent’s city and time. Include late refunds against the original order.",
+        "Zero orphans. 36 on 23 Nov add no operating day."
+      ],
+      [
+        "Cancellations",
+        "8,793 raw",
+        "Keep 8,661 clean cancellations for audit only.",
+        "316,981 final deliveries across 16 weeks."
+      ],
+      [
+        "Shift coverage",
+        "896 shifts",
+        "Include 16 enabled stores × 56 nights even without sales.",
+        "0 empty shifts observed. INR 2,060,800 charged once."
+      ],
+      [
+        "Raw integrity",
+        "9 files",
+        "Compare SHA-256 at export with the cleaning audit.",
+        "All digests match the baseline."
+      ]
+    ]
+  },
+  "checksums": {
+    "cost_rider_by_hour.csv": "4f8ba6517b8b0ee5b9c973fd2251528237cc6de68f49ccd79a35f2b010ec9340",
+    "cost_sheet.json": "fc6edd8559a59e517c8d1db386a632f9e3e6b2519b9c3c671a541ebe90a920e7",
+    "customers.csv": "27f8a912c85715843d158ba13d9fd1bff4f69c5de262e88b216a5da3da02323a",
+    "experiment_assignment.csv": "93f293de82d980d78f0d2a9793a25604db3c3939819ba5575467c3433e50a721",
+    "orders.csv": "edc4f4fe34450a0651fdc2e34a60a2aca5d440c7de36e5461391f58b191b643a",
+    "questions.md": "182127572eda790da460d73f006decd3d777f2bfa7633bf92853fa56c13bb916",
+    "README.md": "a26302af0458a483b89f3dcfd8d970adb097de0d5f43f3168236ec2bae2c2107",
+    "riders.csv": "08f1467ad0ae74ebe0b993a83b5646badde1343a4dbf73bbf1af531f36f2bfa9",
+    "stores.csv": "1cb786716e2d85a68eefa7f1b2af90df827f821b33f6dbe6423703759534adfc"
+  },
+  "reproduce": [
+    "python -m src.db",
+    "python -m src.build_evidence"
+  ],
+  "sources": {
+    "cleaning_audit.json": "75462c65c8249b8224ebc59d32265074e2cae35a41fa75caca01b01eee061f5b",
+    "raw_quality_report.json": "dabf6af76547416bf4119d1d6f5e0618ab9de62a059fc3eda4b6eae20df0e304"
+  },
+  "notes": "Only changes in the reconciliation are additive. Correction counts can overlap."
+}

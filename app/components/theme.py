@@ -283,13 +283,25 @@ def inject_theme() -> None:
                 width: 100%; flex: 0 0 100%;
             }
         }
-        @media (max-width: 660px) {
+        @media (max-width: 790px) {
             .st-key-app_shell [data-testid="stHorizontalBlock"]:has(.no-app-brand) {
                 grid-template-columns: 1fr;
                 gap: 0;
             }
             .st-key-header_links [data-testid="stHorizontalBlock"] { justify-content: space-evenly; }
             [data-testid="stMainBlockContainer"] { padding-top: 96px; }
+        }
+        @media (max-width: 660px) {
+            .st-key-evidence_issues thead { position: absolute; clip-path: inset(50%); }
+            .st-key-evidence_issues tbody tr { display: grid; grid-template-columns: 1fr auto; }
+            .st-key-evidence_issues tbody td:nth-child(n+3) { grid-column: 1/-1; }
+            .st-key-evidence_issues tbody td:last-child { color: var(--no-positive); }
+        }
+        @media (max-width: 530px) {
+            .st-key-header_links [data-testid="stHorizontalBlock"] {
+                display: grid; grid-template-columns: 1fr 1fr; gap: 0;
+            }
+            [data-testid="stMainBlockContainer"] { padding-top: 130px; }
         }
         @media (max-width: 550px) {
             [data-testid="stMainBlockContainer"] { padding-inline: 12px; }

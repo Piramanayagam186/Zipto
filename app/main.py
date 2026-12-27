@@ -18,7 +18,8 @@ inject_theme()
 overview = st.Page("overview.py", title="Executive Overview", icon=":material/space_dashboard:", default=True)
 simulator = st.Page("simulator.py", title="Break-even Simulator", icon=":material/calculate:")
 lab = st.Page("experiment_lab.py", title="Experiment Lab", icon=":material/science:")
-page = st.navigation((overview, lab, simulator), position="hidden")
+evidence = st.Page("evidence_centre.py", title="Evidence Centre", icon=":material/folder_open:")
+page = st.navigation((overview, lab, evidence, simulator), position="hidden")
 with st.container(key="app_shell"):
     brand, destinations = st.columns([1, 1])
     with brand:
@@ -27,13 +28,15 @@ with st.container(key="app_shell"):
         with st.container(key="header_links", horizontal=True, horizontal_alignment="right", gap="small"):
             st.page_link(overview, label="Overview")
             st.page_link(lab, label="Experiment Lab")
+            st.page_link(evidence, label="Evidence Centre")
             st.page_link(simulator, label="Simulator")
 with st.sidebar:
     st.page_link(overview, width="stretch")
     st.page_link(lab, width="stretch")
+    st.page_link(evidence, width="stretch")
     st.page_link(simulator, width="stretch")
 
-if page.url_path != lab.url_path and not DUCKDB_PATH.is_file():
+if page.url_path not in (lab.url_path, evidence.url_path) and not DUCKDB_PATH.is_file():
     st.error("The Night Owl DuckDB database is missing from data/processed/.")
     st.info("Run `python -m src.db` from the project root with the original inputs in data/raw/.")
     st.stop()

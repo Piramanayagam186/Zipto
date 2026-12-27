@@ -20,6 +20,7 @@ import {
   RotateCcw,
   Activity,
   FlaskConical,
+  Files,
   LayoutDashboard,
 } from "lucide-react";
 import { Owl, installFavicon, Select } from "./Controls";
@@ -33,6 +34,7 @@ import {
 } from "./shared";
 import { Report } from "./Report";
 const ExperimentLab = lazy(() => import("./ExperimentLab"));
+const EvidenceCentre = lazy(() => import("./EvidenceCentre"));
 const Simulator = lazy(() =>
   import("./Simulator").then((m) => ({ default: m.Simulator })),
 );
@@ -211,11 +213,19 @@ function Signals({ d, go }: { d: Data; go: () => void }) {
     </section>
   );
 }
-function Dashboard({ m, sim, lab }: { m: Meta; sim: boolean; lab: boolean }) {
+function Dashboard({
+  m,
+  sim,
+  standalone,
+}: {
+  m: Meta;
+  sim: boolean;
+  standalone: boolean;
+}) {
   const [f, set] = useState(() => defaults(m));
   const [visit, resetVisit] = useState(0);
   const q = useQuery({
-    enabled: !lab,
+    enabled: !standalone,
     queryKey: ["overview", m.version, f],
     queryFn: ({ signal }) =>
       api<Data>("overview?" + new URLSearchParams(f), signal),
@@ -224,7 +234,7 @@ function Dashboard({ m, sim, lab }: { m: Meta; sim: boolean; lab: boolean }) {
   const city = m.cities.find((c) => m.stores[c].includes(f.store_id)) ?? f.city;
   return (
     <>
-      <main hidden={sim || lab} aria-busy={q.isPlaceholderData}>
+      <main hidden={sim || standalone} aria-busy={q.isPlaceholderData}>
         <div className="pair top">
           <FiltersPanel
             m={m}
@@ -264,22 +274,24 @@ function Dashboard({ m, sim, lab }: { m: Meta; sim: boolean; lab: boolean }) {
 function App() {
   const [route, show] = useState(location.hash);
   const sim = route === "#simulator",
-    lab = route === "#experiment";
+    lab = route === "#experiment",
+    evidence = route === "#evidence",
+    standalone = lab || evidence;
   const scroll = useRef(0);
   useEffect(() => {
     history.scrollRestoration = "manual";
     const change = () => {
-      if (!sim && !lab) scroll.current = scrollY;
+      if (!sim && !standalone) scroll.current = scrollY;
       show(location.hash);
     };
     window.addEventListener("hashchange", change);
     return () => window.removeEventListener("hashchange", change);
-  }, [sim, lab]);
+  }, [sim, standalone]);
   useLayoutEffect(() => {
-    window.scrollTo(0, sim || lab ? 0 : scroll.current);
-  }, [sim, lab]);
+    window.scrollTo(0, sim || standalone ? 0 : scroll.current);
+  }, [sim, lab, standalone]);
   const meta = useQuery({
-    enabled: !lab,
+    enabled: !standalone,
     queryKey: ["filters"],
     queryFn: ({ signal }) => api<Meta>("filters", signal),
     staleTime: 30000,
@@ -295,19 +307,30 @@ function App() {
               Night Owl<small>By Zipto</small>
             </span>
           </span>
-          <a href="#overview" aria-current={!lab && !sim ? "page" : undefined}>
+          <a
+            href="#overview"
+            aria-current={!standalone && !sim ? "page" : undefined}
+          >
             {sim ? <ArrowLeft size={17} /> : <LayoutDashboard size={16} />}
             {sim ? "Back to Overview" : "Overview"}
           </a>
           <a href="#experiment" aria-current={lab ? "page" : undefined}>
             <FlaskConical size={16} /> Experiment Lab
           </a>
+          <a href="#evidence" aria-current={evidence ? "page" : undefined}>
+            <Files size={16} /> Evidence Centre
+          </a>
         </nav>
       </header>
       {meta.data ? (
-        <Dashboard m={meta.data} key={meta.data.version} sim={sim} lab={lab} />
+        <Dashboard
+          m={meta.data}
+          key={meta.data.version}
+          sim={sim}
+          standalone={standalone}
+        />
       ) : (
-        !lab && (
+        !standalone && (
           <main role="status">
             {meta.error?.message ?? "Loading Night Owl…"}
           </main>
@@ -316,6 +339,11 @@ function App() {
       {lab && (
         <Suspense fallback={<main role="status">Loading experiment…</main>}>
           <ExperimentLab />
+        </Suspense>
+      )}
+      {evidence && (
+        <Suspense fallback={<main role="status">Loading evidence…</main>}>
+          <EvidenceCentre />
         </Suspense>
       )}
     </>

@@ -21,6 +21,43 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/evidence": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Evidence
+         * @description Validated submission snapshot, independent of dashboard filters.
+         */
+        get: operations["evidence_api_evidence_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/evidence/download/{key}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Evidence Download */
+        get: operations["evidence_download_api_evidence_download__key__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/experiment": {
         parameters: {
             query?: never;
@@ -216,6 +253,16 @@ export interface components {
             /** Holm P */
             holm_p: number | null;
         };
+        /** Evidence */
+        Evidence: {
+            quality: components["schemas"]["Quality"];
+            shifts: components["schemas"]["Grid"];
+            hourly: components["schemas"]["Grid"];
+            /** Economics Note */
+            economics_note: string;
+            /** Questions */
+            questions: components["schemas"]["Question"][];
+        };
         /** Experiment */
         Experiment: {
             /** Report Sha256 */
@@ -272,6 +319,13 @@ export interface components {
             boot_diff_ci_high: number;
             /** Lift Pct */
             lift_pct: number | null;
+        };
+        /** Grid */
+        Grid: {
+            /** Headers */
+            headers: string[];
+            /** Rows */
+            rows: string[][];
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -458,6 +512,33 @@ export interface components {
             /** Total Cm Official Inr */
             total_cm_official_inr: number;
         };
+        /** Quality */
+        Quality: {
+            reconciliation: components["schemas"]["Grid"];
+            issues: components["schemas"]["Grid"];
+            /** Checksums */
+            checksums: {
+                [key: string]: string;
+            };
+        };
+        /** Question */
+        Question: {
+            /** Number */
+            number: number;
+            /** Question */
+            question: string;
+            /** Scope */
+            scope: string;
+            /** Answer */
+            answer: string;
+            /** Definition */
+            definition: string;
+            /** Source */
+            source: string;
+            /** Sql */
+            sql: string;
+            result: components["schemas"]["Grid"];
+        };
         /** Scenario */
         Scenario: {
             /** Observed */
@@ -598,6 +679,55 @@ export interface operations {
                     "application/json": {
                         [key: string]: string;
                     };
+                };
+            };
+        };
+    };
+    evidence_api_evidence_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Evidence"];
+                };
+            };
+        };
+    };
+    evidence_download_api_evidence_download__key__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

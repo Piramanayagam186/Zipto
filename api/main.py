@@ -9,9 +9,10 @@ from typing import Annotated, Literal
 import duckdb
 import numpy as np
 from fastapi import FastAPI, HTTPException, Query, Response
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
 
 from src.config import DUCKDB_PATH
+from src.evidence import DOWNLOADS, Evidence, download_path, read_evidence
 from src.experiment_view import Experiment, Panel, ReportUnavailable, load_experiment
 from src.dashboard_data import (EXPERIMENT_GROUP_OPTIONS, HOUR_BAND_OPTIONS, FilterState,
                                 fetch_overview_bundle, get_simulator_baseline, load_filter_metadata)
@@ -48,6 +49,23 @@ def metadata(version):
     return Metadata(version=version, cities=m.cities, stores=m.stores_by_city,
                     hours=HOUR_BAND_OPTIONS, groups=EXPERIMENT_GROUP_OPTIONS,
                     start=m.operating_min_date, end=m.operating_max_date)
+
+
+@app.get("/api/evidence")
+def evidence() -> Evidence:
+    """Validated submission snapshot, independent of dashboard filters."""
+    try:
+        return read_evidence()
+    except (OSError, ValueError) as exc:
+        raise HTTPException(503, "Evidence unavailable. Regenerate the submission files.") from exc
+
+
+@app.get("/api/evidence/download/{key}", response_class=FileResponse)
+def evidence_download(key: str):
+    if key not in DOWNLOADS or not download_path(key).is_file():
+        raise HTTPException(404, "Report unavailable.")
+    _, name, mime = DOWNLOADS[key]
+    return FileResponse(download_path(key), media_type=mime, filename=name)
 
 
 @app.get("/api/experiment")

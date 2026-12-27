@@ -109,7 +109,7 @@ nav a:not([aria-current]) {
   border-color: transparent;
   color: var(--muted);
 }
-@media (max-width: 550px) {
+@media (max-width: 680px) {
   nav a {
     padding-inline: 2px;
     font-size: 13px;
@@ -118,6 +118,11 @@ nav a:not([aria-current]) {
   }
   nav a svg { display: none; }
   nav .brand { flex-shrink: 0; }
+}
+@media (max-width: 460px) {
+  nav { gap: 5px; }
+  nav .brand > span:last-child { display: none; }
+  nav a { flex: 1; justify-content:center; }
 }
 a,
 button,
