@@ -7,6 +7,7 @@ import pymupdf as pdf
 
 from src.build_evidence import build, require
 from src.config import PROJECT_ROOT
+from src.decisions import CITY_ACTIONS, DECISION, NEXT_TEST
 from src.evidence import Grid, SUBMISSION, download_path
 
 INK = (0.19, 0.13, 0.29)
@@ -187,7 +188,7 @@ def strategy(b, data, ue, exp, memo=False):
     orders, conversion, margin, _, _, _, total, _ = exp.effects
     b.page("CFO memo   /   Decision requested" if memo else "Executive summary   /   28 Sep – 22 Nov 2026",
            "Keep night delivery selective")
-    b.para("Hold network expansion and end the blanket fee waiver. Keep a paid service in the strongest cities, then test a basket threshold before funding more shifts.", 13, 1)
+    b.para(DECISION, 13, 1)
     b.strip([(f"INR {night['cm_official_per_order_inr']:.2f}", "CM per night delivery"),
              (f"{orders.lift_pct:+.2f}%", "Night orders per user"),
              (f"INR {margin.difference:.2f}", "Night variable CM per user")])
@@ -207,14 +208,10 @@ def strategy(b, data, ue, exp, memo=False):
            f"(95% CI {margin.low:.2f} to {margin.high:.2f}, Holm p < 0.001). Across day and night the estimate was "
            f"INR {total.difference:.2f}. That result is inconclusive after adjustment (Holm p = {total.holm_p:.4f}).")
     b.heading("Operating decisions by city")
-    actions = {"Bengaluru":"Keep paid service. Test a basket threshold first.",
-               "Mumbai":"Keep current coverage. Pilot a fee floor before adding capacity.",
-               "Gurugram":"Freeze expansion. Test pooled staffing where service levels permit.",
-               "Hyderabad":"Review the weakest shifts first. Trial fewer sites with a holdout."}
     b.table(Grid(headers=["City","CM / order (INR)","Recommended action"],
-                 rows=[[r[0],r[6],actions[r[0]]] for r in reversed(data.shifts.rows)]),[17,19,64],9.2,True)
+                 rows=[[r[0],r[6],CITY_ACTIONS[r[0]]] for r in reversed(data.shifts.rows)]),[17,19,64],9.2,True)
     b.heading("Next experiment and risks")
-    b.para("Randomize paid delivery versus a minimum-basket waiver within city. Predefine overall variable contribution per assigned user as the primary outcome. Track night margin, refunds, on-time delivery and repeat orders after withdrawal. Check shared rider congestion and which costs can actually be avoided before cutting shifts.")
+    b.para(NEXT_TEST)
     b.para("Source   /   Zippto v1.1 • 28 Sep – 22 Nov 2026 IST • Official costs exclude refunds. City comparisons are descriptive.",8.5,0,GREY)
 
 

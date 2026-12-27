@@ -25,7 +25,7 @@ const purple = colorToken("purple"),
   green = colorToken("gain"),
   red = colorToken("loss"),
   action = colorToken("action");
-const axis = {
+export const axis = {
   axisTick: { show: false },
   axisLabel: { color: "#60576e", hideOverlap: true },
   axisLine: { lineStyle: { color: "#afa5be" } },
@@ -49,7 +49,7 @@ type Plot = {
   heading: string;
   tip: (x: number, y: number) => Tip | undefined;
 };
-function Chart({ options, heading, tip }: Plot) {
+export function Chart({ options, heading, tip }: Plot) {
   const el = useRef<HTMLDivElement>(null),
     instance = useRef<ECharts | null>(null);
   useLayoutEffect(() => {

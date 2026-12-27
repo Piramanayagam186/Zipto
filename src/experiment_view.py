@@ -180,7 +180,7 @@ class ReportUnavailable(Exception):
     """Safe to display to either dashboard."""
 
 
-def load_experiment() -> Experiment:
+def load_experiment(*, include_tenure: bool = True) -> Experiment:
     """Read a single small export. Never run the resampling engine on the serving path."""
     try:
         raw = REPORT.read_bytes()
@@ -210,7 +210,7 @@ def load_experiment() -> Experiment:
         return Experiment(
             report_sha256=sha256(raw).hexdigest(), **report["operating_window"],
             split=split, baseline=baseline["metrics"], city_mix_p=baseline["city_balance"]["p_value"],
-            tenure=_tenure(split), treatment_orders=night["free_delivery_orders"],
+            tenure=_tenure(split) if include_tenure else None, treatment_orders=night["free_delivery_orders"],
             control_orders=night["control_orders"], effects=_effects(report, split),
             lift_low=primary["bootstrap_lift_pct_ci_low"], lift_high=primary["bootstrap_lift_pct_ci_high"],
             bootstrap_n_resamples=primary["bootstrap_n_resamples"], bootstrap_seed=primary["bootstrap_seed"],

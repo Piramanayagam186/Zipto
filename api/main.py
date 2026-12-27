@@ -11,8 +11,10 @@ import numpy as np
 from fastapi import FastAPI, HTTPException, Query, Response
 from fastapi.responses import FileResponse, JSONResponse
 
+from src import ask
 from src.bootstrap import ProvisioningError, validate_database
 from src.config import DUCKDB_PATH
+from src.demand_view import Behaviour, Forecast, load_demand
 from src.evidence import DOWNLOADS, Evidence, download_path, read_evidence
 from src.experiment_view import Experiment, Panel, ReportUnavailable, load_experiment
 from src.dashboard_data import (EXPERIMENT_GROUP_OPTIONS, HOUR_BAND_OPTIONS, FilterState,
@@ -39,6 +41,21 @@ def revision():
     return f"{stat.st_mtime_ns}-{stat.st_size}-{stat.st_ctime_ns}"
 
 
+@app.exception_handler(ask.SnapshotUnavailable)
+async def unavailable_source(request, exc):
+    return JSONResponse({"detail": str(exc)}, status_code=503)
+
+
+@app.get("/api/ask")
+def ask_options() -> ask.Suggestions:
+    return ask.safe_read(ask.suggestions)
+
+
+@app.post("/api/ask")
+def ask_night_owl(question: ask.AskRequest) -> ask.Reply:
+    return ask.safe_read(ask.route, question)
+
+
 @app.get("/api/health")
 def health() -> dict[str, str]:
     try:
@@ -54,6 +71,23 @@ def metadata(version):
     return Metadata(version=version, cities=m.cities, stores=m.stores_by_city,
                     hours=HOUR_BAND_OPTIONS, groups=EXPERIMENT_GROUP_OPTIONS,
                     start=m.operating_min_date, end=m.operating_max_date)
+
+
+def demand_report():
+    try:
+        return load_demand()
+    except (OSError, ValueError):
+        raise HTTPException(503, "Demand report unavailable. Restore the verified snapshot.") from None
+
+
+@app.get("/api/demand/behaviour")
+def demand_behaviour() -> Behaviour:
+    return demand_report().behaviour
+
+
+@app.get("/api/demand/forecast")
+def demand_forecast() -> Forecast:
+    return demand_report().forecast
 
 
 @app.get("/api/evidence")
